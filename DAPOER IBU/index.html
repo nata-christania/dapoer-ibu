@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invoice Dapoer Ibu</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+
+  <style>
+    :root {
+      --putih: #ffffff;
+      --kuning: #fff9b4;
+      --merah-muda: #8e1913; /* pink diganti merah */
+      --merah: #8e1913;
+      --zaitun: #3d351b;
+      --kuning-muda: #fffde6;
+      --zaitun-muda: #6b6142;
+      --garis: #e9c6bc;
+
+      --ukuran-logo: 200px;
+      --rapat-logo: -24px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Nunito Sans", "Segoe UI", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--zaitun);
+      background: var(--kuning-muda);
+      padding: 32px 16px;
+    }
+
+    .invoice {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      background: var(--putih);
+      border: 1px solid var(--garis);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(61, 53, 27, 0.28);
+    }
+
+    .kepala {
+      background: var(--merah-muda);
+      text-align: center;
+      padding: 24px 24px 12px;
+    }
+
+    .logo {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: var(--ukuran-logo);
+      margin: var(--rapat-logo) auto;
+    }
+
+    .nama-toko {
+      font-family: "Great Vibes", cursive;
+      font-size: 48px;
+      font-weight: 400;
+      color: var(--kuning);
+      line-height: 1.2;
+    }
+
+    .renda {
+      display: block;
+      width: 100%;
+      height: 10px;
+      margin-top: -1px;
+    }
+
+    .isi { padding: 20px 28px 28px; }
+
+    .pemesan {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .baris-isian {
+      display: grid;
+      grid-template-columns: 128px minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+    }
+
+    .baris-isian label { font-weight: 700; }
+
+    input {
+      width: 100%;
+      min-width: 0;
+      height: 38px;
+      padding: 6px 10px;
+      font: inherit;
+      color: inherit;
+      background: var(--kuning-muda);
+      border: 1px solid var(--garis);
+      border-radius: 6px;
+    }
+
+    input::placeholder { color: #8a815f; }
+
+    input:focus {
+      background: var(--putih);
+      border-color: var(--zaitun-muda);
+      outline: 2px solid rgba(142, 25, 19, 0.25);
+      outline-offset: 0;
+    }
+
+    input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+    table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+    }
+
+    th, td { padding: 8px 4px; vertical-align: middle; }
+
+    thead th {
+      font-size: 14px;
+      font-weight: 800;
+      text-align: left;
+      background: var(--merah-muda);
+      border-bottom: 2px solid var(--merah);
+      padding-top: 10px;
+      padding-bottom: 10px;
+      color: var(--kuning); /* teks header tabel kuning */
+    }
+
+    thead th.aksi { background: transparent; border-bottom-color: transparent; }
+
+    .k-no     { width: 40px; }
+    .k-jumlah { width: 76px; }
+    .k-harga  { width: 140px; }
+    .k-aksi   { width: 40px; }
+
+    thead .k-no, .nomor        { text-align: center; }
+    thead .k-jumlah            { text-align: center; }
+    thead .k-harga             { text-align: right; padding-right: 8px; }
+    .sel-jumlah input          { text-align: center; padding-left: 4px; padding-right: 4px; }
+    .nomor                     { font-weight: 700; color: var(--merah); }
+
+    tbody td { border-bottom: 1px dashed var(--merah-muda); }
+
+    .isian-rupiah {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .awalan-rp { font-size: 13px; color: var(--zaitun-muda); }
+
+    .isian-rupiah input { text-align: right; padding-left: 4px; padding-right: 8px; }
+
+    tfoot th { text-align: left; font-weight: 700; padding-left: 10px; }
+
+    .baris-ongkir th,
+    .baris-ongkir td:not(.aksi) { padding-top: 12px; padding-bottom: 12px; }
+
+    .baris-total th,
+    .baris-total td:not(.aksi) {
+      background: var(--merah);
+      color: var(--kuning);
+      padding-top: 14px;
+      padding-bottom: 14px;
+    }
+
+    .baris-total th { font-size: 16px; font-weight: 800; }
+
+    .baris-total td:not(.aksi) { text-align: right; padding-right: 8px; }
+
+    #total {
+      display: block;
+      font-size: 22px;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    button { font: inherit; cursor: pointer; }
+
+    button:focus-visible { outline: 3px solid var(--zaitun); outline-offset: 2px; }
+
+    .tombol-tambah {
+      width: 100%;
+      padding: 9px;
+      font-weight: 700;
+      color: var(--merah);
+      background: transparent;
+      border: 1.5px dashed var(--zaitun);
+      border-radius: 8px;
+    }
+
+    .tombol-tambah:hover { background: var(--kuning); }
+
+    .tombol-hapus {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      margin-left: auto;
+      color: var(--merah);
+      background: transparent;
+      border: 0;
+      border-radius: 50%;
+    }
+
+    .tombol-hapus:hover { background: rgba(142, 25, 19, 0.12); }
+
+    .area-simpan {
+      max-width: 560px;
+      margin: 20px auto 0;
+      text-align: center;
+    }
+
+    .tombol-simpan {
+      width: 100%;
+      padding: 14px 24px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--kuning);
+      background: var(--zaitun);
+      border: 0;
+      border-radius: 10px;
+    }
+
+    .tombol-simpan:hover { background: #544a28; }
+    .tombol-simpan:disabled { cursor: wait; opacity: 0.7; }
+
+    .khusus-pembaca-layar {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 520px) {
+      body { padding: 12px 8px; font-size: 14px; }
+      .isi { padding: 16px 10px 18px; }
+      .nama-toko { font-size: 42px; }
+      .baris-isian { grid-template-columns: 112px minmax(0, 1fr); }
+
+      input { font-size: 16px; padding-left: 6px; padding-right: 6px; }
+
+      table, thead, tbody, tfoot { display: block; }
+      tr {
+        display: grid;
+        grid-template-columns: 28px 72px minmax(0, 1fr) 36px;
+        align-items: center;
+      }
+      th, td { padding: 3px; }
+      .k-no, .k-jumlah, .k-harga, .k-aksi { width: auto; }
+
+      thead tr,
+      tbody tr { grid-template-areas: "no kue kue aksi" "no jumlah harga aksi"; padding: 5px 0; }
+      thead tr { background: var(--merah); border-bottom: 2px solid var(--zaitun); }
+      tbody tr { border-bottom: 1px dashed var(--merah-muda); }
+      tbody td { border: 0; }
+      thead th {
+        font-size: 13px;
+        color: var(--kuning); /* header tabel kuning di mobile */
+        background: transparent;
+        border: 0;
+        padding-top: 1px;
+        padding-bottom: 1px;
+      }
+      thead .k-no,     tbody .nomor      { grid-area: no; }
+      thead .k-kue,    tbody .sel-kue    { grid-area: kue; }
+      thead .k-jumlah, tbody .sel-jumlah { grid-area: jumlah; }
+      thead .k-harga,  tbody .sel-harga  { grid-area: harga; }
+      thead .k-aksi,   tbody .aksi       { grid-area: aksi; }
+
+      tfoot tr.aksi td { grid-column: 1 / -1; }
+      tfoot th { grid-column: 1 / 3; padding-left: 6px; }
+      .baris-ongkir .sel-harga { grid-column: 3; }
+      .baris-total { background: var(--merah); }
+      .baris-total td:not(.aksi) { grid-column: 3 / -1; padding-right: 10px; }
+      .baris-total .aksi { display: none; }
+      .baris-total th { font-size: 14px; }
+      #total { font-size: 19px; }
+    }
+
+    .teks-cetak { display: block; overflow-wrap: anywhere; }
+
+    .mode-cetak .aksi,
+    .mode-cetak .awalan-rp,
+    .mode-cetak input { display: none !important; }
+
+    .mode-cetak .invoice { border-radius: 0; box-shadow: none; }
+    .mode-cetak .isian-rupiah { display: block; }
+    .mode-cetak .baris-isian { align-items: start; }
+    .mode-cetak th,
+    .mode-cetak td { padding-left: 8px; padding-right: 8px; }
+    .mode-cetak .k-no,
+    .mode-cetak .nomor { padding-left: 2px; padding-right: 2px; }
+    .mode-cetak tbody td { padding-top: 11px; padding-bottom: 11px; vertical-align: top; }
+    .mode-cetak .sel-jumlah { text-align: center; }
+    .mode-cetak .sel-harga { text-align: right; }
+  </style>
+</head>
+<body>
+  <main class="invoice" id="invoice">
+
+    <header class="kepala">
+      <img id="logo" class="logo" alt="Logo Dapoer Ibu" src="logo.png">
+      <h1 class="nama-toko">Dapoer Ibu</h1>
+    </header>
+
+    <img class="renda" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='10' viewBox='0 0 560 10' preserveAspectRatio='none'%3E%3Cpath fill='%238e1913' d='M0 0H560a10 10 0 0 1-20 0a10 10 0 0 1-20 0a10 10 0 0 1-20 0a10 10 0 0 1-20 0a10 10 0 0 1-20 0a10 10 0 0 1-20 0a10 10 0 0 1-20 0a10 10 0 0 1-20 0a10 10 0 0 1-20 0a10 10 0 0 1-20 0a10 10 0 0 1-20 0a10 10 0 0 1-20 0a10 10 0 0 1-20 0a10 10 0 0 1-20 0a10 10 0 0 1-20 0a10 10 0 0 1-20 0a10 10 0 0 1-20 0a10 10 0 0 1-20 0a10 10 0 0 1-20 0a10 10 0 0 1-20 0a10 10 0 0 1-20 0a10 10 0 0 1-20 0a10 10 0 0 1-20 0a10 10 0 0 1-20 0a10 10 0 0 1-20 0a10 10 0 0 1-20 0a10 10 0 0 1-20 0a10 10 0 0 1-20 0z'/%3E%3C/svg%3E">
+
+    <div class="isi">
+      <section class="pemesan">
+        <div class="baris-isian">
+          <label for="namaPemesan">Nama Pemesan:</label>
+          <div><input type="text" id="namaPemesan" placeholder="Masukkan nama" autocomplete="off"></div>
+        </div>
+        <div class="baris-isian">
+          <label for="tanggal">Tanggal:</label>
+          <div><input type="date" id="tanggal"></div>
+        </div>
+      </section>
+
+      <table>
+        <thead>
+          <tr>
+            <th scope="col" class="k-no">No</th>
+            <th scope="col" class="k-kue">Jenis Kue</th>
+            <th scope="col" class="k-jumlah">Jumlah</th>
+            <th scope="col" class="k-harga">Harga</th>
+            <th scope="col" class="k-aksi aksi"><span class="khusus-pembaca-layar">Hapus</span></th>
+          </tr>
+        </thead>
+
+        <tbody id="daftarPesanan"></tbody>
+
+        <tfoot>
+          <tr class="aksi">
+            <td colspan="5">
+              <button type="button" class="tombol-tambah" id="tombolTambah">+ Tambah Baris</button>
+            </td>
+          </tr>
+          <tr class="baris-ongkir">
+            <th scope="row" colspan="3"><label for="ongkir">Ongkir</label></th>
+            <td class="sel-harga">
+              <div class="isian-rupiah">
+                <span class="awalan-rp">Rp</span>
+                <input type="number" id="ongkir" data-rupiah min="0" step="1" value="0" inputmode="numeric" autocomplete="off">
+              </div>
+            </td>
+            <td class="aksi"></td>
+          </tr>
+          <tr class="baris-total">
+            <th scope="row" colspan="2">Total</th>
+            <td colspan="2"><output id="total">Rp 0</output></td>
+            <td class="aksi"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </main>
+
+  <div class="area-simpan aksi">
+    <button type="button" class="tombol-simpan" id="tombolSimpan">Download</button>
+  </div>
+
+  <script>
+    const NAMA_FILE = "Invoice-Dapoer-Ibu.png";
+
+    const invoice      = document.getElementById("invoice");
+    const daftar       = document.getElementById("daftarPesanan");
+    const inputTanggal = document.getElementById("tanggal");
+    const inputOngkir  = document.getElementById("ongkir");
+    const elTotal      = document.getElementById("total");
+    const tombolTambah = document.getElementById("tombolTambah");
+    const tombolSimpan = document.getElementById("tombolSimpan");
+
+    const ISI_BARIS = `
+      <td class="nomor"></td>
+      <td class="sel-kue"><input type="text" class="kue" placeholder="Nama kue" autocomplete="off"></td>
+      <td class="sel-jumlah"><input type="number" class="jumlah" min="0" step="1" placeholder="0" inputmode="numeric" autocomplete="off"></td>
+      <td class="sel-harga">
+        <div class="isian-rupiah">
+          <span class="awalan-rp">Rp</span>
+          <input type="number" class="harga" data-rupiah min="0" step="1" placeholder="0" inputmode="numeric" autocomplete="off">
+        </div>
+      </td>
+      <td class="aksi">
+        <button type="button" class="tombol-hapus" title="Hapus baris">
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+            <path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </td>
+    `;
+
+    const nilaiAngka = (input) => Math.max(0, Number(input.value) || 0);
+    const formatRupiah = (angka) => "Rp " + Math.round(angka).toLocaleString("id-ID");
+
+    function tanggalHariIni() {
+      const d = new Date();
+      const bulan = String(d.getMonth() + 1).padStart(2, "0");
+      const hari = String(d.getDate()).padStart(2, "0");
+      return `${d.getFullYear()}-${bulan}-${hari}`;
+    }
+
+    function tambahBaris() {
+      const baris = document.createElement("tr");
+      baris.innerHTML = ISI_BARIS;
+      daftar.appendChild(baris);
+      perbaruiNomor();
+      return baris;
+    }
+
+    function hapusBaris(baris) {
+      if (daftar.rows.length === 1) {
+        baris.querySelectorAll("input").forEach((input) => (input.value = ""));
+      } else {
+        baris.remove();
+      }
+      perbaruiNomor();
+      hitungTotal();
+    }
+
+    function perbaruiNomor() {
+      [...daftar.rows].forEach((baris, i) => {
+        const no = i + 1;
+        baris.querySelector(".nomor").textContent = no;
+        baris.querySelector(".kue").setAttribute("aria-label", `Jenis kue baris ${no}`);
+        baris.querySelector(".jumlah").setAttribute("aria-label", `Jumlah baris ${no}`);
+        baris.querySelector(".harga").setAttribute("aria-label", `Harga baris ${no}`);
+        baris.querySelector(".tombol-hapus").setAttribute("aria-label", `Hapus baris ${no}`);
+      });
+    }
+
+    function hitungTotal() {
+      let total = nilaiAngka(inputOngkir);
+      [...daftar.rows].forEach((baris) => {
+        total += nilaiAngka(baris.querySelector(".jumlah")) * nilaiAngka(baris.querySelector(".harga"));
+      });
+      elTotal.textContent = formatRupiah(total);
+    }
+
+    function teksUntukCetak(input) {
+      if (input.value.trim() === "") return "-";
+      if (input.type === "date") {
+        return new Date(input.value + "T00:00:00").toLocaleDateString("id-ID", {
+          day: "numeric", month: "long", year: "numeric"
+        });
+      }
+      if ("rupiah" in input.dataset) return formatRupiah(nilaiAngka(input));
+      if (input.type === "number") return nilaiAngka(input).toLocaleString("id-ID");
+      return input.value.trim();
+    }
+
+    function aktifkanModeCetak() {
+      invoice.querySelectorAll("input").forEach((input) => {
+        const teks = document.createElement("span");
+        teks.className = "teks-cetak";
+        teks.textContent = teksUntukCetak(input);
+        input.after(teks);
+      });
+      document.body.classList.add("mode-cetak");
+    }
+
+    function matikanModeCetak() {
+      document.body.classList.remove("mode-cetak");
+      invoice.querySelectorAll(".teks-cetak").forEach((el) => el.remove());
+    }
+
+    function logoBisaDisimpan() {
+      return new Promise((selesai) => {
+        const sumber = document.getElementById("logo").src;
+        const uji = new Image();
+        if (/^https?:/i.test(sumber)) uji.crossOrigin = "anonymous";
+        uji.onload = () => {
+          try {
+            const kanvas = document.createElement("canvas");
+            kanvas.width = kanvas.height = 1;
+            kanvas.getContext("2d").drawImage(uji, 0, 0, 1, 1);
+            kanvas.toDataURL();
+            selesai(true);
+          } catch (e) {
+            selesai(false);
+          }
+        };
+        uji.onerror = () => selesai(false);
+        uji.src = sumber;
+      });
+    }
+
+    async function simpanGambar() {
+      if (typeof window.html2canvas !== "function") {
+        alert("Fitur simpan gambar belum siap. Periksa koneksi internet, lalu muat ulang halaman.");
+        return;
+      }
+
+      tombolSimpan.disabled = true;
+      try {
+        if (!(await logoBisaDisimpan())) {
+          alert("Logo tidak bisa dimasukkan ke gambar. Periksa lokasi logo, atau gunakan logo berformat Base64 di dalam kode HTML.");
+          return;
+        }
+
+        document.activeElement.blur();
+        aktifkanModeCetak();
+        await document.fonts.ready;
+
+        const kanvas = await html2canvas(invoice, {
+          scale: 2,
+          backgroundColor: "#ffffff",
+          useCORS: true,
+          windowWidth: 800,
+          onclone: (dokumen) => {
+            const kartu = dokumen.getElementById("invoice");
+            kartu.style.width = "560px";
+            kartu.style.maxWidth = "none";
+          }
+        });
+
+        const blob = await new Promise((berhasil, gagal) => {
+          kanvas.toBlob((hasil) => (hasil ? berhasil(hasil) : gagal(new Error("Gambar kosong"))), "image/png");
+        });
+
+        const tautan = document.createElement("a");
+        tautan.href = URL.createObjectURL(blob);
+        tautan.download = NAMA_FILE;
+        document.body.appendChild(tautan);
+        tautan.click();
+        tautan.remove();
+        setTimeout(() => URL.revokeObjectURL(tautan.href), 10000);
+      } catch (error) {
+        console.error(error);
+        alert("Gambar gagal disimpan. Silakan coba lagi.");
+      } finally {
+        matikanModeCetak();
+        tombolSimpan.disabled = false;
+      }
+    }
+
+    tombolTambah.addEventListener("click", () => tambahBaris().querySelector(".kue").focus());
+    tombolSimpan.addEventListener("click", simpanGambar);
+
+    daftar.addEventListener("click", (e) => {
+      const tombol = e.target.closest(".tombol-hapus");
+      if (tombol) hapusBaris(tombol.closest("tr"));
+    });
+
+    invoice.addEventListener("input", hitungTotal);
+
+    invoice.addEventListener("beforeinput", (e) => {
+      if (e.target.type === "number" && e.data && /\D/.test(e.data)) e.preventDefault();
+    });
+
+    invoice.addEventListener("paste", (e) => {
+      if (e.target.type !== "number") return;
+      e.preventDefault();
+      const digit = e.clipboardData.getData("text").trim().replace(/,(\d{1,2}|-)$/, "").replace(/\D/g, "");
+      if (digit) {
+        e.target.value = digit;
+        hitungTotal();
+      }
+    });
+
+    invoice.addEventListener("focusin", (e) => {
+      if (e.target.type === "number") e.target.select();
+    });
+
+    invoice.addEventListener("focusout", (e) => {
+      const input = e.target;
+      if (input.type !== "number") return;
+      if (input.value !== "") input.value = Math.round(nilaiAngka(input));
+      else if (input === inputOngkir) input.value = 0;
+      hitungTotal();
+    });
+
+    document.addEventListener("wheel", () => {
+      if (document.activeElement.type === "number") document.activeElement.blur();
+    }, { passive: true });
+
+    inputTanggal.value = tanggalHariIni();
+    tambahBaris();
+    hitungTotal();
+  </script>
+</body>
+</html>
